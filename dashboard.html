@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AquaTwin Dashboard</title>
+<style>
+:root{
+  --page:#1a5aa6; --panel:#123f7e; --text:#eaf3ff; --muted:#8fb3e6; --line:rgba(160,200,255,.2);
+  color-scheme:dark; --blue:#2d98ff; --teal:#35f0c0; --yellow:#ffd666; --coral:#ff7f6b; --orange:#ff9a62; --cyan:#40e0ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:100vh}
+.app{max-width:1560px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px;min-height:100vh}
+
+/* ---------- Top bar ---------- */
+.topbar{background:var(--panel);border-radius:2px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.brand h1{font-size:18px;font-weight:600;letter-spacing:.3px}
+.brand small{color:var(--muted);font-size:12px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.badge.on{color:var(--teal);border-color:var(--teal)}
+.badge.off{color:var(--coral);border-color:var(--coral)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;border:1px solid var(--blue);border-radius:6px;overflow:hidden}
+.seg .ctl{border:0;border-radius:0}
+.ctl{font:inherit;font-size:13px;padding:7px 12px;border-radius:6px;border:1px solid var(--blue);background:transparent;color:var(--text);cursor:pointer;transition:.15s}
+.ctl:hover:not(:disabled){background:rgba(45,152,255,.25)}
+.ctl.active{background:var(--blue);color:#fff}
+.ctl.on-buang{background:var(--orange);border-color:var(--orange);color:#1b1b1b;box-shadow:0 0 12px rgba(255,154,98,.7)}
+.ctl.on-isi{background:var(--teal);border-color:var(--teal);color:#06352a;box-shadow:0 0 12px rgba(53,240,192,.7)}
+.ctl.stop{border-color:var(--coral);color:var(--coral)}
+.ctl.stop:hover:not(:disabled){background:var(--coral);color:#fff}
+.ctl:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- Layout ---------- */
+.main{display:grid;grid-template-columns:1.4fr 2.6fr 1fr;gap:10px;flex:1;min-height:660px}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{background:var(--panel);padding:12px 14px;position:relative;min-width:0;display:flex;flex-direction:column}
+.panel h2{font-size:14px;font-weight:500;margin-bottom:6px}
+.cbox{flex:1 1 0;min-height:150px;position:relative}
+.left .p1{min-height:230px}
+.left .p2{flex:1.3;min-height:250px}
+.left .p3{flex:1;min-height:190px}
+
+/* rings legend */
+.rings-wrap{display:flex;align-items:center;gap:6px;flex:1}
+.rings-wrap svg{width:52%;max-width:200px}
+.legend{list-style:none;font-size:13px;line-height:2;color:#dbe9ff}
+.legend b{font-size:16px;margin-right:6px}
+
+/* center */
+.trendhead{display:flex;justify-content:space-between;align-items:baseline}
+.trendhead small{color:var(--muted);font-size:12px}
+.stats{display:flex;justify-content:space-around;margin:8px 0 4px;flex-wrap:wrap;gap:8px}
+.stat .num{font-size:36px;font-weight:300;display:inline-block}
+.pill{display:inline-block;margin-left:14px;padding:3px 12px;border-radius:14px;font-size:13px;vertical-align:middle;background:#1dd3a7;color:#06382d}
+.pill.bad{background:#f1695a;color:#fff}
+.stat .cap{margin-top:2px;font-size:14px;color:#cfe2ff}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.trendbox{height:215px;position:relative}
+.dots{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;display:block}
+.dots i.on{background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 6px}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.kpi .num{font-size:28px;font-weight:300}
+.kpi .lbl{color:var(--muted);font-size:12px}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.gauge{text-align:center}
+.gauge svg{width:100%;max-width:150px}
+.glog{list-style:none;font-size:11px;line-height:1.7;height:78px;overflow:hidden;margin-top:6px}
+.glog li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glog li:first-child{animation:fadein .5s}
+.c-blue{color:var(--blue)} .c-orange{color:var(--orange)} .c-yellow{color:var(--yellow)}
+
+/* right */
+.hdr-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.hdr-top b{font-size:22px;font-weight:400}
+.hdr-sub{text-align:center;font-size:12px;margin:6px 0 8px;color:#dbe9ff}
+.hdr-body{display:flex;gap:10px;align-items:stretch}
+.hdr-body .bar{width:6px;border-radius:3px;background:linear-gradient(#40e0ff,#1560d6);flex:none}
+.hdr-body .cy{font-size:19px;color:var(--cyan);line-height:1.25}
+.hdr-body .g{font-size:12px;color:var(--muted);margin-top:4px}
+.donut{width:100%}
+.twin-svg{width:100%;max-height:240px}
+.twin-info{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}
+.twin-info b{color:#fff;font-weight:500}
+.mini{font:inherit;font-size:12px;padding:5px 10px;border-radius:5px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;margin:6px 6px 0 0}
+.mini:hover{background:rgba(255,255,255,.1)}
+
+/* twin svg */
+.pipe{fill:none;stroke:rgba(255,255,255,.28);stroke-width:5;stroke-linecap:round}
+.pipe.on{stroke-dasharray:6 8;animation:dash .5s linear infinite}
+.pipe.on.b{stroke:var(--orange)}
+.pipe.on.i{stroke:var(--teal)}
+.wave{animation:wave 2.4s linear infinite}
+.fish{animation:swim 7s ease-in-out infinite alternate}
+.fish.f2{animation-duration:9s;animation-delay:-3s}
+@keyframes dash{to{stroke-dashoffset:-14}}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(80px)}}
+@keyframes swim{from{transform:translate(104px,122px)}to{transform:translate(214px,122px)}}
+@keyframes fadein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* digital twin 3D */
+.hdr2{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hdr2 h2{margin:0}
+.viewtog{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.viewtog button{font:inherit;font-size:11px;padding:3px 10px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.viewtog button.active{background:var(--blue);color:#fff}
+.viewtog button:disabled{opacity:.35;cursor:not-allowed}
+.twin3d{position:relative;width:100%;height:270px;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#1f5aa6 0%,#0c2a58 78%)}
+.twin3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.twin3d .hint{position:absolute;left:8px;bottom:6px;font-size:10px;color:#a9c6ee;pointer-events:none}
+.twin3d .src{position:absolute;right:8px;top:6px;font-size:10px;color:#a9c6ee;pointer-events:none;text-align:right;max-width:70%}
+.twin3d .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#a9c6ee;text-align:center;padding:12px}
+.pred{font-size:12px;color:var(--muted);line-height:1.65;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.pred b{color:#fff;font-weight:500}
+.pred .warn{color:#ff9a8a}
+/* mode besar 3D */
+.twin3d:not(.besar) .hint{display:none}
+.twin3d:not(.besar) .src{font-size:9px;opacity:.8;max-width:60%}
+.twin3d.besar{position:fixed;inset:3vh 3vw;width:auto;height:auto;z-index:80;border:1px solid rgba(160,200,255,.35);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.twinBackdrop{position:fixed;inset:0;background:rgba(4,16,40,.72);z-index:79;display:none}
+.twinBackdrop.on{display:block}
+.twin3d .tools{position:absolute;right:8px;bottom:6px;display:flex;gap:6px}
+.twin3d .tools button{font:inherit;font-size:11px;padding:4px 10px;border-radius:5px;border:1px solid rgba(160,200,255,.35);background:rgba(8,28,66,.8);color:#eaf3ff;cursor:pointer}
+.twin3d .tools button:hover{background:var(--blue)}
+.twin3d .hud{position:absolute;left:12px;top:10px;display:none;gap:8px;flex-wrap:wrap;font-size:14px;max-width:70%}
+.twin3d.besar .hud{display:flex}
+.twin3d.besar .tools button{font-size:13px;padding:6px 14px}
+.twin3d.besar .hint{font-size:12px}
+.twin3d .hud span{background:rgba(8,28,66,.8);border:1px solid rgba(160,200,255,.25);border-radius:6px;padding:5px 12px;color:#eaf3ff}
+.twin3d .hud span.on-b{border-color:var(--orange);color:var(--orange)}
+.twin3d .hud span.on-i{border-color:var(--teal);color:var(--teal)}
+.twin3d .hud span.warn{border-color:var(--coral);color:#ff9a8a}
+
+/* toast */
+.toasts{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{padding:10px 14px;border-radius:6px;background:#0b2a58;border-left:4px solid var(--blue);font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.4);max-width:340px}
+.toast.ok{border-color:var(--teal)}
+.toast.warn{border-color:var(--coral)}
+
+@media (max-width:1100px){.main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand"><h1>AquaTwin &middot; Digital Twin Kolam Lele</h1><small id="devid"></small></div>
+    <div class="badges">
+      <span class="badge off" id="bBroker">Broker: terputus</span>
+      <span class="badge off" id="bDevice">Perangkat: offline</span>
+      <span class="badge" id="bMode">Mode: -</span>
+    </div>
+    <div class="controls">
+      <div class="seg">
+        <button class="ctl" id="btnAuto" disabled>AUTO</button>
+        <button class="ctl" id="btnManual" disabled>MANUAL</button>
+      </div>
+      <button class="ctl" id="btnBuang" disabled>Pompa Buang: OFF</button>
+      <button class="ctl" id="btnIsi" disabled>Pompa Isi: OFF</button>
+      <button class="ctl" id="btnStart" disabled>Mulai Siklus</button>
+      <button class="ctl stop" id="btnStop" disabled>STOP Darurat</button>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ===== Kolom kiri ===== -->
+    <section class="col left">
+      <div class="panel p1">
+        <h2>Distribusi Parameter</h2>
+        <div class="rings-wrap">
+          <svg id="ringsSvg" viewBox="0 0 200 200"></svg>
+          <ul class="legend" id="ringLegend"></ul>
+        </div>
+      </div>
+      <div class="panel p2">
+        <h2>Kondisi Kolam</h2>
+        <div class="cbox"><canvas id="radar"></canvas></div>
+      </div>
+      <div class="panel p3">
+        <h2>Sampel Kekeruhan</h2>
+        <div class="cbox"><canvas id="bars"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ===== Kolom tengah ===== -->
+    <section class="col center">
+      <div class="panel" style="flex:1">
+        <div class="trendhead"><h2>Tren</h2><small id="trendName"></small></div>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="num" id="sTurb">--</span><span class="pill" id="pTurb">--</span>
+            <div class="cap"><span class="dot" style="background:var(--teal)"></span>Kekeruhan (%)</div>
+          </div>
+          <div class="stat">
+            <span class="num" id="sLevel">--</span><span class="pill" id="pLevel">--</span>
+            <div class="cap"><span class="dot" style="background:#ff6b4a"></span>Level air est. (%)</div>
+          </div>
+        </div>
+
+        <div class="trendbox"><canvas id="trend"></canvas></div>
+        <div class="dots" id="dots"><i></i><i></i><i></i></div>
+
+        <div class="kpis">
+          <div class="kpi"><small>No.1</small><div class="num" id="k1">--</div><div class="lbl">Siklus total</div></div>
+          <div class="kpi"><small>No.2</small><div class="num" id="k2">--</div><div class="lbl">Siklus 1 jam</div></div>
+          <div class="kpi"><small>No.3</small><div class="num" id="k3">--</div><div class="lbl">Air dibuang (L, est.)</div></div>
+          <div class="kpi"><small>No.4</small><div class="num" id="k4">--</div><div class="lbl">Air diisi (L, est.)</div></div>
+          <div class="kpi"><small>No.5</small><div class="num" id="k5">--</div><div class="lbl">Uptime perangkat</div></div>
+        </div>
+
+        <div class="gauges">
+          <div class="gauge">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
+              <circle id="g0" cx="60" cy="60" r="50" fill="none" stroke="#2d98ff" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 60 60)"/>
+              <text id="g0t" x="60" y="64" text-anchor="middle" font-size="24" fill="#2d98ff">0%</text>
+              <text x="60" y="82" text-anchor="middle" font-size="11" fill="#eaf3ff">Kekeruhan</text>
+            </svg>
+            <ul class="glog c-blue" id="log1"></ul>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
+              <circle id="g1" cx="60" cy="60" r="50" fill="none" stroke="#ff9a62" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 60 60)"/>
+              <text id="g1t" x="60" y="64" text-anchor="middle" font-size="24" fill="#ff9a62">OFF</text>
+              <text x="60" y="82" text-anchor="middle" font-size="11" fill="#eaf3ff">Pompa Buang</text>
+            </svg>
+            <ul class="glog c-orange" id="log2"></ul>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
+              <circle id="g2" cx="60" cy="60" r="50" fill="none" stroke="#ffd666" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 60 60)"/>
+              <text id="g2t" x="60" y="64" text-anchor="middle" font-size="24" fill="#ffd666">OFF</text>
+              <text x="60" y="82" text-anchor="middle" font-size="11" fill="#eaf3ff">Pompa Isi</text>
+            </svg>
+            <ul class="glog c-yellow" id="log3"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Kolom kanan ===== -->
+    <section class="col right">
+      <div class="panel">
+        <div class="hdr-top"><span>Fase Sistem</span><b id="hCycles">0</b></div>
+        <div class="hdr-sub" id="hDev">Kolam Lele</div>
+        <div class="hdr-body">
+          <i class="bar"></i>
+          <div>
+            <div class="cy" id="hPhase">Fase -</div>
+            <div class="cy" id="hStatus">Status -</div>
+            <div class="g" id="hSub">Menunggu data perangkat</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Status Fase</h2>
+        <svg class="donut" id="donut" viewBox="0 0 300 190"></svg>
+      </div>
+
+      <div class="panel" style="flex:1">
+        <div class="hdr2"><h2>Digital Twin Kolam</h2>
+          <div class="viewtog"><button id="v3d" class="active" title="Tampilan 3D">3D</button><button id="v2d" title="Tampilan 2D">2D</button></div></div>
+        <div class="twin3d" id="twin3d"><div class="msg" id="twin3dMsg">Memuat model 3D…</div><span class="src" id="twin3dSrc"></span><span class="hint">seret untuk memutar · gulir untuk zoom</span><div class="hud" id="twinHud"></div><div class="tools"><button id="btnBesar" title="Perbesar tampilan 3D (bisa juga klik dua kali pada model)">⤢ Perbesar</button></div></div>
+        <div class="twinBackdrop" id="twinBackdrop"></div>
+        <svg class="twin-svg" id="twin" viewBox="0 0 320 220" style="display:none">
+          <defs><clipPath id="tankClip"><rect x="80" y="44" width="160" height="112" rx="6"/></clipPath></defs>
+          <rect x="76" y="40" width="168" height="120" rx="10" fill="rgba(255,255,255,.05)" stroke="#7fb4ff" stroke-width="3"/>
+          <g clip-path="url(#tankClip)">
+            <rect id="water" x="80" y="44" width="160" height="112" fill="#1fa8ff" opacity=".85"/>
+            <g id="waveG" transform="translate(80 44)">
+              <path id="wave" class="wave" fill="#1fa8ff" opacity=".85" d="M-80 0 q20 -7 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V12 H-80 Z"/>
+            </g>
+            <g class="fish"><ellipse cx="0" cy="0" rx="9" ry="4.5" fill="#12304f"/><polygon points="-8,0 -16,-5 -16,5" fill="#12304f"/></g>
+            <g class="fish f2"><ellipse cx="0" cy="14" rx="7" ry="3.5" fill="#12304f"/><polygon points="-6,14 -13,10 -13,18" fill="#12304f"/></g>
+          </g>
+          <text id="lvText" x="160" y="104" text-anchor="middle" font-size="28" font-weight="600" fill="#fff">100%</text>
+          <text x="160" y="120" text-anchor="middle" font-size="10" fill="#e6f1ff">level air (estimasi)</text>
+          <text id="turbText" x="160" y="136" text-anchor="middle" font-size="10" fill="#e6f1ff">Keruh 0%</text>
+
+          <!-- pompa buang -->
+          <path id="pipeB1" class="pipe b" d="M76 128 H52"/>
+          <path id="pipeB2" class="pipe b" d="M36 142 V198"/>
+          <circle id="pumpBc" cx="36" cy="128" r="15" fill="#123f7e" stroke="#7fb4ff" stroke-width="3"/>
+          <text x="36" y="133" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">B</text>
+          <text id="lblB" x="48" y="214" font-size="10" fill="#dbe9ff">Buang OFF</text>
+
+          <!-- pompa isi -->
+          <path id="pipeI" class="pipe i" d="M270 58 H200 V86"/>
+          <circle id="pumpIc" cx="284" cy="58" r="15" fill="#123f7e" stroke="#7fb4ff" stroke-width="3"/>
+          <text x="284" y="63" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">I</text>
+          <text id="lblI" x="284" y="90" text-anchor="middle" font-size="10" fill="#dbe9ff">Isi OFF</text>
+        </svg>
+        <div class="twin-info" id="twinInfo">Level air adalah <b>estimasi</b> dari durasi pompa &times; debit (tidak ada sensor level).</div>
+        <div class="pred" id="predInfo"></div>
+        <div>
+          <button class="mini" id="btnCal">Kalibrasi level 100%</button>
+          <button class="mini" id="btnCsv">Unduh CSV</button>
+          <button class="mini" id="btnReset">Reset riwayat</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+<script>
+// ================= KONFIGURASI (harus sama dengan main.cpp) =================
+const DEVICE_ID   = 'aquatwin-annisa-01';
+const BROKER_URL  = 'wss://broker.emqx.io:8084/mqtt';
+// Parameter model digital twin (isi dari hasil uji debit pompa & volume tangki)
+const TANK_VOLUME_L = 20;    // volume tangki/mini tank (liter)
+const FLOW_BUANG_LPM = 2.0;  // debit pompa buang (liter/menit)
+const FLOW_ISI_LPM   = 2.0;  // debit pompa isi (liter/menit)
+const SUHU_MIN = 25, SUHU_MAX = 30;   // rentang suhu ideal lele (data tambahan)
+// ============================================================================
+
+const BASE = 'aquatwin/' + DEVICE_ID;
+const KEY  = 'aquatwin_v2_' + DEVICE_ID;
+// Dashboard lokal (Live Server / file) boleh mengontrol perangkat.
+// Versi publik (GitHub Pages) hanya lihat-saja, kecuali alamatnya diakhiri #kontrol.
+const LOKAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.protocol === 'file:';
+const CAN_CONTROL = LOKAL || location.hash === '#kontrol';
+let demo = false, demoTimer = null, sim = null;
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = (n, d = 2) => (n == null || isNaN(n)) ? '--' : Number(n).toFixed(d).replace('.', ',');
+const hms = ts => new Date(ts).toLocaleTimeString('id-ID', { hour12: false }).replace(/\./g, ':');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+$('devid').textContent = DEVICE_ID;
+
+// ---------- Data & model digital twin ----------
+let hist = [];
+const freshModel = () => ({ level: 100, out: 0, inn: 0, time: { PANTAU: 0, BUANG: 0, ISI: 0, COOLDOWN: 0, MANUAL: 0 }, cyc: [] });
+let model = freshModel();
+function loadStore() {
+  hist = []; model = freshModel();
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s) { hist = s.hist || []; model = Object.assign(model, s.model || {}); }
+  } catch (e) {}
+}
+loadStore();
+function save() { if (demo) return; try { localStorage.setItem(KEY, JSON.stringify({ hist, model })); } catch (e) {} }
+
+let S = null, lastTs = 0, connected = false, devOff = false, page = 0;
+const events = [];
+function logEv(type, text) {
+  events.unshift({ t: Date.now(), type, text });
+  if (events.length > 60) events.pop();
+  renderLogs();
+}
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || 'info');
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+const fresh = () => S && !devOff && (Date.now() - lastTs) < 10000;
+
+// ---------- Chart.js ----------
+const gridC = 'rgba(160,200,255,.18)', tickC = '#8fb3e6';
+function areaGrad(color) {
+  return ctx => {
+    const a = ctx.chart.chartArea;
+    if (!a) return color + '55';
+    const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+    g.addColorStop(0, color + '99'); g.addColorStop(1, color + '08');
+    return g;
+  };
+}
+const PAGES = [
+  { name: 'Kekeruhan & Level Air', min: 0, max: 100, ds: [
+    { key: 'v',  label: 'Kekeruhan (%)',  color: '#2d98ff', fill: true },
+    { key: 'lv', label: 'Level air est. (%)', color: '#ff6b4a', fill: false } ] },
+  { name: 'Suhu Air', min: undefined, max: undefined, ds: [
+    { key: 'temp', label: 'Suhu (°C)', color: '#35f0c0', fill: true } ] },
+  { name: 'Aktivitas Pompa', min: 0, max: 1.2, ds: [
+    { key: 'bb', label: 'Pompa buang', color: '#ff9a62', step: true },
+    { key: 'bi', label: 'Pompa isi',   color: '#35f0c0', step: true } ] }
+];
+const trend = new Chart($('trend'), {
+  type: 'line', data: { labels: [], datasets: [] },
+  options: {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(8,28,66,.95)', borderColor: '#2d98ff', borderWidth: 1, titleColor: '#fff', bodyColor: '#fff', padding: 10 } },
+    scales: { x: { ticks: { color: tickC, maxTicksLimit: 10, maxRotation: 0 }, grid: { color: gridC } },
+              y: { ticks: { color: tickC }, grid: { color: gridC } } }
+  }
+});
+const radar = new Chart($('radar'), {
+  type: 'radar',
+  data: { labels: ['Kejernihan', 'Suhu', 'Level Air', 'Sisa Siklus', 'Koneksi', 'Kestabilan'],
+    datasets: [{ data: [0, 0, 0, 0, 0, 0], backgroundColor: 'rgba(53,240,192,.45)', borderColor: '#2d98ff', borderWidth: 2, pointBackgroundColor: '#2d98ff', pointRadius: 2 }] },
+  options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } },
+    scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 }, grid: { color: gridC }, angleLines: { color: gridC }, pointLabels: { color: '#dbe9ff', font: { size: 11 } } } } }
+});
+const bars = new Chart($('bars'), {
+  type: 'bar',
+  data: { labels: [], datasets: [{ data: [], borderRadius: 2, maxBarThickness: 24,
+    backgroundColor: ctx => {
+      const a = ctx.chart.chartArea; if (!a) return '#2d98ff';
+      const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+      g.addColorStop(0, '#2d98ff'); g.addColorStop(1, '#0b4fc2'); return g; } }] },
+  options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } },
+    scales: { x: { ticks: { color: tickC, maxRotation: 35, font: { size: 10 } }, grid: { display: false } },
+              y: { min: 0, max: 100, ticks: { color: tickC, stepSize: 50 }, grid: { color: gridC } } } }
+});
+
+// ---------- SVG: cincin konsentris, gauge, donat ----------
+const RINGS = [{ r: 78, color: '#2d98ff' }, { r: 60, color: '#35f0c0' }, { r: 42, color: '#ffd666' }];
+(function () {
+  let h = '';
+  RINGS.forEach((g, i) => {
+    h += `<circle cx="100" cy="100" r="${g.r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/>
+          <circle id="ring${i}" cx="100" cy="100" r="${g.r}" fill="none" stroke="${g.color}" stroke-width="14" stroke-dasharray="0 999" transform="rotate(-90 100 100)"/>`;
+  });
+  $('ringsSvg').innerHTML = h;
+})();
+function setRing(i, f) { const c = 2 * Math.PI * RINGS[i].r; $('ring' + i).setAttribute('stroke-dasharray', `${c * clamp(f, 0, 1)} ${c}`); }
+function setGauge(i, f, txt) {
+  const c = 2 * Math.PI * 50;
+  $('g' + i).setAttribute('stroke-dasharray', `${c * clamp(f, 0, 1)} ${c}`);
+  $('g' + i + 't').textContent = txt;
+}
+const PH = [
+  { k: 'PANTAU', n: 'Pantau', c: '#2d98ff' }, { k: 'ISI', n: 'Isi', c: '#35f0c0' },
+  { k: 'BUANG', n: 'Buang', c: '#1560d6' }, { k: 'COOLDOWN', n: 'Cooldown', c: '#4d6bff' },
+  { k: 'MANUAL', n: 'Manual', c: '#ffd666' }
+];
+function renderDonut() {
+  const R = 50, C = 2 * Math.PI * R, cx = 150, cy = 95;
+  const tot = PH.reduce((a, p) => a + (model.time[p.k] || 0), 0);
+  let off = 0, h = '', lab = '';
+  PH.forEach(p => {
+    const v = model.time[p.k] || 0;
+    if (!tot || v <= 0) return;
+    const f = v / tot, len = C * f;
+    h += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${p.c}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    const mid = (off + len / 2) / C * 2 * Math.PI - Math.PI / 2;
+    const x1 = cx + Math.cos(mid) * 63, y1 = cy + Math.sin(mid) * 63;
+    const x2 = cx + Math.cos(mid) * 76, y2 = cy + Math.sin(mid) * 76;
+    const right = Math.cos(mid) >= 0, x3 = x2 + (right ? 10 : -10);
+    lab += `<polyline points="${x1},${y1} ${x2},${y2} ${x3},${y2}" fill="none" stroke="${p.c}" stroke-width="1"/>
+            <text x="${x3 + (right ? 3 : -3)}" y="${y2 + 3}" fill="#dbe9ff" font-size="10" text-anchor="${right ? 'start' : 'end'}">${p.n} ${Math.round(f * 100)}%</text>`;
+    off += len;
+  });
+  if (!tot) h = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="22"/>`;
+  $('donut').innerHTML = h + lab;
+}
+function mix(a, b, t) {
+  const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+function renderTwin(d, turb) {
+  const lv = clamp(model.level, 0, 100), top = 44 + 112 * (1 - lv / 100);
+  const col = mix('#1fa8ff', '#9a8236', clamp(turb / 100, 0, 1));
+  $('water').setAttribute('y', top); $('water').setAttribute('height', Math.max(0, 156 - top)); $('water').setAttribute('fill', col);
+  $('waveG').setAttribute('transform', `translate(80 ${top})`); $('wave').setAttribute('fill', col);
+  $('lvText').textContent = Math.round(lv) + '%';
+  $('turbText').textContent = 'Keruh ' + Math.round(turb) + '%';
+  $('pipeB1').classList.toggle('on', d.pumpBuang); $('pipeB2').classList.toggle('on', d.pumpBuang);
+  $('pipeI').classList.toggle('on', d.pumpIsi);
+  $('pumpBc').setAttribute('stroke', d.pumpBuang ? '#ff9a62' : '#7fb4ff');
+  $('pumpIc').setAttribute('stroke', d.pumpIsi ? '#35f0c0' : '#7fb4ff');
+  $('lblB').textContent = 'Buang ' + (d.pumpBuang ? 'ON' : 'OFF');
+  $('lblI').textContent = 'Isi ' + (d.pumpIsi ? 'ON' : 'OFF');
+  const lmin = d.levelMin != null ? d.levelMin : 30, diEsp = d.levelEst != null;
+  $('twinInfo').innerHTML = `Level air <b>estimasi</b>: ${Math.round(lv)}% (~${fmt(lv / 100 * TANK_VOLUME_L, 1)} L dari ${TANK_VOLUME_L} L) &middot; dihitung di ${diEsp ? 'ESP32' : 'browser'}` +
+    (lv <= lmin ? ` &middot; <b style="color:#ff9a8a">${diEsp ? 'level rendah: pompa buang ditahan' : 'level rendah, awasi tangki!'}</b>` : '');
+  // keadaan untuk model 3D
+  window.__twin = { level: lv, turb, pumpBuang: !!d.pumpBuang, pumpIsi: !!d.pumpIsi, status: d.status, levelLow: lv <= lmin };
+  // info ringkas di mode besar
+  $('twinHud').innerHTML =
+    `<span${lv <= lmin ? ' class="warn"' : ''}>Level ${Math.round(lv)}%</span>` +
+    `<span${d.status === 'MELEWATI AMBANG' ? ' class="warn"' : ''}>Keruh ${Math.round(turb)}%</span>` +
+    `<span>Fase ${esc(d.phase)}${d.mode && d.mode !== '-' && d.mode !== d.phase ? ' · ' + esc(d.mode) : ''}</span>` +
+    `<span${d.pumpBuang ? ' class="on-b"' : ''}>Pompa buang ${d.pumpBuang ? 'ON' : 'OFF'}</span>` +
+    `<span${d.pumpIsi ? ' class="on-i"' : ''}>Pompa isi ${d.pumpIsi ? 'ON' : 'OFF'}</span>`;
+  renderPred(d);
+}
+
+// ---------- Prediksi & validasi model ----------
+function trenKekeruhan() {            // kemiringan regresi linier 3 menit terakhir (%/detik)
+  const pts = hist.filter(p => Date.now() - p.t < 180000 && p.v != null);
+  if (pts.length < 8) return null;
+  const t0 = pts[0].t; let sx = 0, sy = 0, sxx = 0, sxy = 0; const n = pts.length;
+  for (const p of pts) { const x = (p.t - t0) / 1000; sx += x; sy += p.v; sxx += x * x; sxy += x * p.v; }
+  const den = n * sxx - sx * sx;
+  return den ? (n * sxy - sx * sy) / den : null;
+}
+function renderPred(d) {
+  const el = $('predInfo');
+  if (!S) { el.innerHTML = 'Prediksi twin muncul setelah data perangkat masuk.'; return; }
+  const L = [];
+  if (d.predNext != null) L.push(`Jika siklus dijalankan sekarang: kekeruhan ≈ <b>${fmt(d.predNext, 1)}%</b> (mengganti ~${fmt(d.fCycle, 1)}% air)`);
+  if (d.cycPred != null) L.push(`Siklus berjalan: prediksi setelah cooldown <b>${fmt(d.cycPred, 1)}%</b>`);
+  if (d.lastPred != null && d.lastActual != null)
+    L.push(`Siklus terakhir: prediksi <b>${fmt(d.lastPred, 1)}%</b> · aktual <b>${fmt(d.lastActual, 1)}%</b> · selisih <b>${fmt(d.lastActual - d.lastPred, 1)}</b> poin`);
+  if (model.cyc.length) {
+    const mae = model.cyc.reduce((a, c) => a + Math.abs(c.actual - c.pred), 0) / model.cyc.length;
+    L.push(`Galat rata-rata prediksi (MAE): <b>${fmt(mae, 2)}</b> poin dari ${model.cyc.length} siklus`);
+  }
+  if (d.status !== 'MELEWATI AMBANG') {
+    const s = trenKekeruhan();
+    if (s != null && s > 0.005) {
+      const menit = (d.threshold - d.turbidity) / s / 60;
+      L.push(`Perkiraan melewati ambang: <b>${menit < 1 ? '&lt; 1' : '~' + Math.round(menit)} menit</b> lagi (tren +${fmt(s * 60, 1)}%/menit)`);
+    } else L.push('Perkiraan melewati ambang: tren kekeruhan tidak naik');
+  }
+  if (d.levelHold) L.push('<span class="warn">Siklus ditahan oleh model: level air estimasi terlalu rendah</span>');
+  if (d.levelEst == null && !demo) L.push('<span class="warn">Firmware belum v3: level dihitung di browser, prediksi belum tersedia</span>');
+  L.push(`Sumber data: <b>${demo ? 'demo dashboard (simulasi)' : esc(d.src || 'perangkat')}</b>`);
+  el.innerHTML = L.join('<br>');
+}
+
+// ---------- Render ----------
+function renderLogs() {
+  const pick = types => events.filter(e => types.includes(e.type)).slice(0, 4);
+  const set = (el, list) => { el.innerHTML = list.length ? list.map(e => `<li>${hms(e.t)} ${esc(e.text)}</li>`).join('') : '<li>Belum ada aktivitas</li>'; };
+  set($('log1'), pick(['sensor', 'sistem'])); set($('log2'), pick(['buang'])); set($('log3'), pick(['isi']));
+}
+function pill(el, delta, goodWhenUp) {
+  const up = delta >= 0, good = goodWhenUp ? up : !up;
+  el.textContent = (up ? '▲ ' : '▼ ') + fmt(Math.abs(delta), 1);
+  el.className = 'pill' + (good ? '' : ' bad');
+}
+function renderTrend() {
+  const P = PAGES[page];
+  trend.data.labels = hist.map(p => hms(p.t));
+  trend.data.datasets = P.ds.map(s => ({
+    label: s.label, data: hist.map(p => p[s.key]), borderColor: s.color, borderWidth: 2,
+    tension: s.step ? 0 : .35, stepped: !!s.step, fill: !!s.fill,
+    backgroundColor: s.fill ? areaGrad(s.color) : 'transparent',
+    pointRadius: 0, pointHoverRadius: 5, pointHoverBackgroundColor: '#ff7a45', spanGaps: true }));
+  trend.options.scales.y.min = P.min; trend.options.scales.y.max = P.max;
+  trend.update('none');
+  $('trendName').textContent = P.name;
+  [...$('dots').children].forEach((el, i) => el.classList.toggle('on', i === page));
+}
+function renderAll() {
+  const last = hist.length ? hist[hist.length - 1] : null;
+  const d = S || { turbidity: last ? last.v : 0, threshold: 80, status: 'NORMAL', phase: '-', mode: '-', pumpBuang: false, pumpIsi: false,
+    cycles: 0, cyclesLastHour: 0, maxCycles: 3, remaining: 0, phaseTotal: 0, temp: null, uptime: 0, blocked: false };
+  const turb = d.turbidity;
+
+  // panel kanan atas
+  $('hCycles').textContent = d.cycles;
+  $('hDev').textContent = 'Kolam Lele · ' + DEVICE_ID;
+  $('hPhase').textContent = 'Fase ' + d.phase;
+  $('hStatus').textContent = 'Status ' + (d.status === 'MELEWATI AMBANG' ? 'Melewati Ambang' : 'Normal');
+  $('hSub').textContent = S ? `Mode ${d.mode} · sisa ${d.remaining} dtk` + (d.blocked ? ' · siklus ditahan' : '') : 'Menunggu data perangkat';
+
+  // cincin kiri atas
+  setRing(0, turb / 100); setRing(1, model.level / 100); setRing(2, d.cyclesLastHour / (d.maxCycles || 3));
+  $('ringLegend').innerHTML =
+    `<li><b style="color:#2d98ff">${Math.round(turb)}%</b>Kekeruhan</li>
+     <li><b style="color:#35f0c0">${Math.round(model.level)}%</b>Level air (est.)</li>
+     <li><b style="color:#ffd666">${d.cyclesLastHour}/${d.maxCycles}</b>Siklus per jam</li>`;
+
+  // angka tren
+  $('sTurb').textContent = fmt(turb, 2); $('sLevel').textContent = fmt(model.level, 2);
+  const ref = hist.length > 6 ? hist[hist.length - 6] : (hist[0] || null);
+  pill($('pTurb'), ref ? turb - ref.v : 0, false);
+  pill($('pLevel'), ref ? model.level - ref.lv : 0, true);
+
+  // KPI
+  $('k1').textContent = d.cycles; $('k2').textContent = d.cyclesLastHour + '/' + d.maxCycles;
+  $('k3').textContent = fmt(model.out, 1); $('k4').textContent = fmt(model.inn, 1);
+  const up = d.uptime; $('k5').textContent = String(Math.floor(up / 60)).padStart(2, '0') + ':' + String(up % 60).padStart(2, '0');
+
+  // gauge
+  setGauge(0, turb / 100, Math.round(turb) + '%');
+  const prog = d.phaseTotal > 0 ? 1 - d.remaining / d.phaseTotal : 0;
+  setGauge(1, d.pumpBuang ? prog : 0, d.pumpBuang ? Math.round(prog * 100) + '%' : 'OFF');
+  setGauge(2, d.pumpIsi ? prog : 0, d.pumpIsi ? Math.round(prog * 100) + '%' : 'OFF');
+
+  // radar
+  const recent = hist.slice(-10).map(p => p.v);
+  const spread = recent.length ? Math.max(...recent) - Math.min(...recent) : 0;
+  const t = d.temp, tScore = t == null ? 0 : clamp(100 - Math.abs(t - clamp(t, SUHU_MIN, SUHU_MAX)) * 15, 0, 100);
+  radar.data.datasets[0].data = [100 - turb, tScore, model.level, (1 - d.cyclesLastHour / (d.maxCycles || 3)) * 100,
+    connected && fresh() ? 100 : (connected ? 40 : 0), clamp(100 - spread * 4, 0, 100)];
+  radar.update('none');
+
+  // bar
+  const b = hist.slice(-7);
+  bars.data.labels = b.map(p => hms(p.t).slice(3)); bars.data.datasets[0].data = b.map(p => p.v);
+  bars.update('none');
+
+  renderTrend(); renderDonut(); renderTwin(d, turb); renderLogs(); updateControls();
+}
+
+// ---------- Kontrol ----------
+function updateControls() {
+  const ok = connected && fresh() && (demo || CAN_CONTROL);
+  const man = ok && S.mode === 'MANUAL', auto = ok && S.mode === 'AUTO';
+  $('btnAuto').disabled = !ok; $('btnManual').disabled = !ok;
+  $('btnAuto').classList.toggle('active', !!(S && S.mode === 'AUTO'));
+  $('btnManual').classList.toggle('active', !!(S && S.mode === 'MANUAL'));
+  $('btnBuang').disabled = !man; $('btnIsi').disabled = !man;
+  $('btnBuang').classList.toggle('on-buang', !!(S && S.pumpBuang));
+  $('btnIsi').classList.toggle('on-isi', !!(S && S.pumpIsi));
+  $('btnBuang').textContent = 'Pompa Buang: ' + (S && S.pumpBuang ? 'ON' : 'OFF');
+  $('btnIsi').textContent = 'Pompa Isi: ' + (S && S.pumpIsi ? 'ON' : 'OFF');
+  $('btnBuang').title = $('btnIsi').title = man ? '' : 'Ubah ke mode MANUAL dulu';
+  if (!(demo || CAN_CONTROL)) $('btnAuto').title = $('btnManual').title = $('btnStart').title = $('btnStop').title = $('btnBuang').title = $('btnIsi').title = 'Mode lihat saja. Tambahkan #kontrol di akhir alamat untuk mengontrol perangkat.';
+  $('btnStart').disabled = !(auto && S.phase === 'PANTAU');
+  $('btnStop').disabled = !ok;
+  $('bMode').textContent = 'Mode: ' + (S ? S.mode : '-');
+  $('bMode').className = 'badge' + (S && S.mode === 'MANUAL' ? ' off' : (S ? ' on' : ''));
+  const dev = $('bDevice');
+  dev.textContent = 'Perangkat: ' + (fresh() ? 'online' : 'offline');
+  dev.className = 'badge ' + (fresh() ? 'on' : 'off');
+}
+const pending = new Map();
+let cmdId = Math.floor(Date.now() / 1000);
+function sendCmd(obj, label) {
+  if (!demo && !client.connected) { toast('Broker belum terhubung', 'warn'); return; }
+  if (!demo && !CAN_CONTROL) { toast('Mode lihat saja', 'warn'); return; }
+  const id = ++cmdId; obj.id = id;
+  if (demo) demoCmd(obj); else client.publish(BASE + '/cmd', JSON.stringify(obj));
+  const timer = setTimeout(() => {
+    pending.delete(id);
+    toast('Tidak ada konfirmasi dari perangkat. Pastikan simulator berjalan.', 'warn');
+    logEv('sistem', `Perintah "${label}" tanpa konfirmasi`);
+  }, 6000);
+  pending.set(id, { label, timer });
+  toast('Mengirim: ' + label + '…');
+}
+$('btnAuto').onclick   = () => sendCmd({ cmd: 'mode', value: 'auto' }, 'Mode AUTO');
+$('btnManual').onclick = () => sendCmd({ cmd: 'mode', value: 'manual' }, 'Mode MANUAL');
+$('btnBuang').onclick  = () => sendCmd({ cmd: 'pump', target: 'buang', state: !S.pumpBuang }, 'Pompa buang ' + (S.pumpBuang ? 'OFF' : 'ON'));
+$('btnIsi').onclick    = () => sendCmd({ cmd: 'pump', target: 'isi', state: !S.pumpIsi }, 'Pompa isi ' + (S.pumpIsi ? 'OFF' : 'ON'));
+$('btnStart').onclick  = () => sendCmd({ cmd: 'start' }, 'Mulai siklus');
+$('btnStop').onclick   = () => sendCmd({ cmd: 'stop' }, 'STOP semua pompa');
+$('btnCal').onclick    = () => {
+  if (S && S.levelEst != null && !demo) { sendCmd({ cmd: 'calibrate', level: 100 }, 'Kalibrasi level 100%'); return; }
+  model.level = 100; save(); logEv('sistem', 'Level estimasi dikalibrasi ke 100%'); renderAll();
+};
+let resetArm = 0;
+$('btnReset').onclick  = () => {
+  if (Date.now() - resetArm > 4000) {
+    resetArm = Date.now(); $('btnReset').textContent = 'Klik lagi untuk hapus';
+    setTimeout(() => { $('btnReset').textContent = 'Reset riwayat'; }, 4000); return;
+  }
+  resetArm = 0; $('btnReset').textContent = 'Reset riwayat';
+  hist = []; model = freshModel(); save(); renderAll();
+};
+$('btnCsv').onclick = () => {
+  const rows = ['waktu,sumber,fase,kekeruhan_persen,suhu_c,level_est_persen,pompa_buang,pompa_isi,prediksi_setelah_siklus,aktual_setelah_siklus']
+    .concat(hist.map(p => [new Date(p.t).toISOString(), p.src || (demo ? 'demo-dashboard' : 'perangkat'), p.ph || '', p.v,
+      p.temp == null ? '' : p.temp, p.lv, p.bb, p.bi, p.pr == null ? '' : p.pr, p.ac == null ? '' : p.ac].join(',')));
+  const txt = rows.join('\n');
+  const catatan = demo ? ' (data demo, bukan data perangkat)' : '';
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' }));
+    a.download = 'aquatwin_' + new Date().toISOString().slice(0, 10) + (demo ? '_DEMO' : '') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('CSV diunduh' + catatan + '.', 'ok');
+  } catch (e) {
+    try { navigator.clipboard.writeText(txt).then(() => toast('CSV disalin ke clipboard' + catatan + '.', 'ok'), () => toast('Browser menolak unduhan dan clipboard.', 'warn')); }
+    catch (e2) { toast('Browser menolak unduhan dan clipboard.', 'warn'); }
+  }
+};
+[...$('dots').children].forEach((el, i) => el.onclick = () => { page = i; renderTrend(); });
+
+// ---------- Tampilan twin 3D / 2D ----------
+let view = '3d';
+try { view = localStorage.getItem(KEY + '_view') || '3d'; } catch (e) {}
+function setView(v) {
+  view = v;
+  $('twin3d').style.display = v === '3d' ? 'block' : 'none';
+  $('twin').style.display = v === '2d' ? 'block' : 'none';
+  $('v3d').classList.toggle('active', v === '3d');
+  $('v2d').classList.toggle('active', v === '2d');
+  try { localStorage.setItem(KEY + '_view', v); } catch (e) {}
+  if (v === '3d' && window.twin3dResize) window.twin3dResize();
+}
+$('v3d').onclick = () => setView('3d');
+$('v2d').onclick = () => setView('2d');
+window.twin3dFail = (msg) => { $('v3d').disabled = true; $('v3d').title = msg || '3D tidak tersedia'; setView('2d'); };
+setTimeout(() => { if (!window.__twin3dReady) window.twin3dFail('Pustaka 3D gagal dimuat (periksa internet)'); }, 15000);
+setView(view);
+
+// ---------- Mode besar panel 3D ----------
+function setBesar(on) {
+  if (on && view !== '3d') setView('3d');
+  $('twin3d').classList.toggle('besar', on);
+  $('twinBackdrop').classList.toggle('on', on);
+  $('btnBesar').textContent = on ? '✕ Tutup' : '⤢ Perbesar';
+  $('btnBesar').title = on ? 'Kembali ke ukuran panel (Esc)' : 'Perbesar tampilan 3D (bisa juga klik dua kali pada model)';
+  document.body.style.overflow = on ? 'hidden' : '';
+  setTimeout(() => { if (window.twin3dFit) window.twin3dFit(); if (window.twin3dResize) window.twin3dResize(); }, 30);
+}
+$('btnBesar').onclick = () => setBesar(!$('twin3d').classList.contains('besar'));
+$('twinBackdrop').onclick = () => setBesar(false);
+$('twin3d').addEventListener('dblclick', () => setBesar(!$('twin3d').classList.contains('besar')));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('twin3d').classList.contains('besar')) setBesar(false); });
+
+// ---------- Terima data dari ESP32 ----------
+function clean(x) {
+  return {
+    turbidity: Number(x.turbidity) || 0, threshold: Number(x.threshold) || 80,
+    status: x.status === 'MELEWATI AMBANG' ? 'MELEWATI AMBANG' : 'NORMAL',
+    phase: ['PANTAU', 'BUANG', 'ISI', 'COOLDOWN', 'MANUAL'].includes(x.phase) ? x.phase : 'PANTAU',
+    mode: x.mode === 'MANUAL' ? 'MANUAL' : 'AUTO',
+    remaining: Number(x.remaining) || 0, phaseTotal: Number(x.phaseTotal) || 0,
+    pumpBuang: !!x.pumpBuang, pumpIsi: !!x.pumpIsi, blocked: !!x.blocked,
+    cycles: Number(x.cycles) || 0, cyclesLastHour: Number(x.cyclesLastHour) || 0, maxCycles: Number(x.maxCycles) || 3,
+    temp: x.temp == null ? null : Number(x.temp), uptime: Number(x.uptime) || 0,
+    ack: Number(x.ack) || 0, ackMsg: String(x.ackMsg || '').slice(0, 80),
+    // model digital twin dari firmware v3 (null bila firmware lama)
+    src: String(x.src || '').slice(0, 40),
+    levelEst: num(x.levelEst), volOut: num(x.volOut), volIn: num(x.volIn),
+    onBuangS: num(x.onBuangS), onIsiS: num(x.onIsiS),
+    levelMin: num(x.levelMin), levelLow: !!x.levelLow, levelHold: !!x.levelHold,
+    fCycle: num(x.fCycle), predNext: num(x.predNext), cycPred: num(x.cycPred),
+    lastBefore: num(x.lastBefore), lastPred: num(x.lastPred), lastActual: num(x.lastActual),
+    cycN: Number(x.cycN) || 0
+  };
+}
+function num(v) { return (v == null || v === '' || isNaN(Number(v))) ? null : Number(v); }
+function onState(raw) {
+  if (!raw || typeof raw !== 'object') return;
+  const d = clean(raw), now = Date.now(), prev = S;
+  devOff = false;
+
+  // integrasi model twin memakai status sebelumnya
+  if (prev && lastTs) {
+    const dt = Math.min((now - lastTs) / 1000, 5);
+    model.time[prev.phase] = (model.time[prev.phase] || 0) + dt;
+    if (d.levelEst == null) {   // firmware lama / mode demo: model level dihitung di browser
+      const dOut = prev.pumpBuang ? FLOW_BUANG_LPM * dt / 60 : 0, dIn = prev.pumpIsi ? FLOW_ISI_LPM * dt / 60 : 0;
+      model.out += dOut; model.inn += dIn;
+      model.level = clamp(model.level + (dIn - dOut) / TANK_VOLUME_L * 100, 0, 100);
+    }
+  }
+  if (d.levelEst != null) {     // firmware v3: model dihitung di ESP32, sama untuk semua dashboard
+    model.level = d.levelEst; model.out = d.volOut || 0; model.inn = d.volIn || 0;
+  }
+  // validasi model: catat setiap kali jumlah siklus tervalidasi bertambah
+  let val = null;
+  if (prev && d.cycN > prev.cycN && d.lastPred != null && d.lastActual != null) {
+    val = { t: now, before: d.lastBefore, pred: d.lastPred, actual: d.lastActual };
+    model.cyc.push(val);
+    if (model.cyc.length > 50) model.cyc.shift();
+    logEv('sistem', `Validasi twin: prediksi ${fmt(d.lastPred, 1)}% vs aktual ${fmt(d.lastActual, 1)}%`);
+  }
+  // deteksi kejadian
+  if (!prev) logEv('sistem', 'Terhubung ke perangkat');
+  else {
+    if (d.mode !== prev.mode) logEv('sistem', 'Mode berubah ke ' + d.mode);
+    if (d.pumpBuang !== prev.pumpBuang) logEv('buang', 'Pompa buang ' + (d.pumpBuang ? 'ON' : 'OFF') + (d.mode === 'MANUAL' ? ' (manual)' : ''));
+    if (d.pumpIsi !== prev.pumpIsi) logEv('isi', 'Pompa isi ' + (d.pumpIsi ? 'ON' : 'OFF') + (d.mode === 'MANUAL' ? ' (manual)' : ''));
+    if (d.status !== prev.status) logEv('sensor', d.status === 'MELEWATI AMBANG' ? `Kekeruhan ${fmt(d.turbidity, 1)}% melewati ambang` : 'Kekeruhan kembali normal');
+    if (d.phase !== prev.phase && d.phase === 'COOLDOWN') logEv('sistem', 'Siklus selesai, cooldown');
+    if (d.blocked && !prev.blocked) logEv('sistem', 'Siklus ditahan: batas per jam');
+    if (d.levelHold && !prev.levelHold) logEv('sistem', 'Siklus ditahan: level air estimasi rendah');
+  }
+  // konfirmasi perintah
+  if (d.ack && pending.has(d.ack)) {
+    const p = pending.get(d.ack); clearTimeout(p.timer); pending.delete(d.ack);
+    const ok = d.ackMsg.startsWith('ok');
+    toast((ok ? '✓ ' : '✗ ') + d.ackMsg, ok ? 'ok' : 'warn');
+    logEv('sistem', d.ackMsg);
+  }
+  S = d; lastTs = now;
+  hist.push({ t: now, v: d.turbidity, temp: d.temp, lv: Math.round(model.level * 10) / 10, bb: d.pumpBuang ? 1 : 0, bi: d.pumpIsi ? 1 : 0,
+    src: demo ? 'demo-dashboard' : (d.src || 'perangkat'), ph: d.phase, pr: val ? val.pred : null, ac: val ? val.actual : null });
+  if (hist.length > 300) hist.shift();
+  save(); renderAll();
+}
+
+// ---------- MQTT ----------
+let client;
+try { client = mqtt.connect(BROKER_URL, { reconnectPeriod: 3000, clientId: 'dash-' + Math.random().toString(16).slice(2, 8) }); }
+catch (e) { client = { connected: false, publish() {}, subscribe() {}, on() {} }; }
+function setBroker(on) {
+  connected = on;
+  $('bBroker').textContent = 'Broker: ' + (demo ? 'mode demo (simulasi)' : on ? 'terhubung' : 'terputus');
+  $('bBroker').className = 'badge ' + (on ? 'on' : 'off');
+  updateControls();
+}
+client.on('connect', () => { if (!demo) setBroker(true); client.subscribe([BASE + '/state', BASE + '/status']); });
+client.on('close', () => { if (!demo) setBroker(false); });
+client.on('error', () => {});
+client.on('message', (topic, msg) => {
+  const s = msg.toString();
+  if (topic.endsWith('/status')) { if (demo) return; devOff = (s === 'offline'); updateControls(); return; }
+  try { const j = JSON.parse(s); if (demo) stopDemo(); onState(j); } catch (e) { console.warn('Payload tidak valid', s); }
+});
+
+// ---------- Mode demo: simulasi perangkat bila ESP32 tidak mengirim data ----------
+function simPh(p, sec) { sim.phase = p; sim.rem = sec; sim.tot = sec; }
+function simStart() { sim.cycles++; sim.starts.push(Date.now()); sim.b = true; sim.i = false; simPh('BUANG', 10); }
+function simEmit() {
+  const now = Date.now(); sim.starts = sim.starts.filter(t => now - t < 3600000);
+  onState({ turbidity: +sim.turb.toFixed(2), threshold: 80, status: sim.turb >= 80 ? 'MELEWATI AMBANG' : 'NORMAL',
+    phase: sim.phase, mode: sim.mode, remaining: sim.rem, phaseTotal: sim.tot, pumpBuang: sim.b, pumpIsi: sim.i,
+    blocked: sim.mode === 'AUTO' && sim.phase === 'PANTAU' && sim.turb >= 80 && sim.starts.length >= 3,
+    cycles: sim.cycles, cyclesLastHour: sim.starts.length, maxCycles: 3, temp: +sim.temp.toFixed(1),
+    uptime: sim.uptime, ack: sim.ack, ackMsg: sim.ackMsg,
+    fCycle: +(FLOW_BUANG_LPM * 10 / 60 / TANK_VOLUME_L * 100).toFixed(1),
+    predNext: +((1 - FLOW_BUANG_LPM * 10 / 60 / TANK_VOLUME_L) * sim.turb).toFixed(1) });
+  sim.ack = 0; sim.ackMsg = '';
+}
+function simTick() {
+  sim.uptime++;
+  sim.temp = 28.5 + Math.sin(sim.uptime / 40) * 0.8;
+  if (sim.b) sim.turb -= 4; else if (sim.i) sim.turb = Math.max(sim.turb - 3, 12); else sim.turb += Math.random() * 2.2 - 0.6;
+  sim.turb = clamp(sim.turb, 5, 100);
+  if (sim.rem > 0) sim.rem--;
+  if (sim.mode === 'AUTO') {
+    if (sim.phase === 'PANTAU' && sim.turb >= 80 && sim.starts.length < 3) simStart();
+    else if (sim.phase === 'BUANG' && sim.rem === 0) { sim.b = false; sim.i = true; simPh('ISI', 10); }
+    else if (sim.phase === 'ISI' && sim.rem === 0) { sim.i = false; simPh('COOLDOWN', 30); }
+    else if (sim.phase === 'COOLDOWN' && sim.rem === 0) simPh('PANTAU', 0);
+  } else if ((sim.b || sim.i) && sim.rem === 0) { sim.b = sim.i = false; }
+  simEmit();
+}
+function demoCmd(o) {
+  let msg;
+  if (o.cmd === 'mode') {
+    sim.mode = o.value === 'manual' ? 'MANUAL' : 'AUTO'; sim.b = sim.i = false;
+    simPh(sim.mode === 'MANUAL' ? 'MANUAL' : 'PANTAU', 0); msg = 'ok: mode ' + sim.mode;
+  } else if (o.cmd === 'pump') {
+    if (sim.mode !== 'MANUAL') msg = 'gagal: ubah ke mode MANUAL dulu';
+    else {
+      const k = o.target === 'buang' ? 'b' : 'i', other = k === 'b' ? 'i' : 'b';
+      if (o.state && sim[other]) msg = 'gagal: pompa lain masih menyala';
+      else { sim[k] = !!o.state; simPh('MANUAL', o.state ? 30 : 0); msg = 'ok: pompa ' + o.target + ' ' + (o.state ? 'ON' : 'OFF'); }
+    }
+  } else if (o.cmd === 'start') {
+    if (sim.mode === 'AUTO' && sim.phase === 'PANTAU') { simStart(); msg = 'ok: siklus dimulai'; }
+    else msg = 'gagal: siklus tidak bisa dimulai sekarang';
+  } else if (o.cmd === 'stop') {
+    sim.b = sim.i = false; simPh(sim.mode === 'MANUAL' ? 'MANUAL' : 'PANTAU', 0); msg = 'ok: semua pompa dimatikan';
+  } else msg = 'gagal: perintah tidak dikenal';
+  sim.ack = o.id; sim.ackMsg = msg; setTimeout(simEmit, 150);
+}
+function startDemo() {
+  if (demo) return;
+  demo = true;
+  sim = { mode: 'AUTO', phase: 'PANTAU', turb: 62, temp: 28.5, b: false, i: false, rem: 0, tot: 0, cycles: 0, starts: [], uptime: 0, ack: 0, ackMsg: '' };
+  S = null; lastTs = 0; devOff = false; hist = []; model = freshModel();
+  setBroker(true);
+  toast('Perangkat belum mengirim data. Menampilkan simulasi demo.', 'warn');
+  simEmit(); demoTimer = setInterval(simTick, 1000);
+}
+function stopDemo() {
+  if (!demo) return;
+  clearInterval(demoTimer); demo = false; sim = null;
+  S = null; lastTs = 0; loadStore(); setBroker(!!client.connected);
+  toast('Perangkat terdeteksi. Beralih ke data langsung.', 'ok');
+}
+setTimeout(() => { if (!S && !demo) startDemo(); }, 8000);
+setInterval(updateControls, 1000);
+renderAll();
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+// ================= DIGITAL TWIN 3D (Three.js) =================
+// Model asli dari AutoCAD (cad/ASDA_AQUATWIN.dwg -> DXF -> tools/dxf_ke_stl.py -> model3d/*.stl + model.json)
+// dimuat otomatis. Selama dimuat, atau bila folder model3d/ kosong, tampil model sementara dari bentuk dasar.
+// Keadaan dibaca dari window.__twin yang diisi renderTwin().
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const box = document.getElementById('twin3d');
+const msg = document.getElementById('twin3dMsg');
+const srcLbl = document.getElementById('twin3dSrc');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (e) {
+  if (window.twin3dFail) window.twin3dFail('Browser tidak mendukung WebGL');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+box.insertBefore(renderer.domElement, box.firstChild);
+msg.style.display = 'none';
+window.__twin3dReady = true;
+document.getElementById('v3d').disabled = false;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+camera.position.set(8.5, 7.2, 10.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0.2, 1.1, 0.2);
+controls.minDistance = 5;
+controls.maxDistance = 28;
+controls.maxPolarAngle = Math.PI * 0.48;
+
+scene.add(new THREE.HemisphereLight(0xe4f0ff, 0x0a1d3d, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+sun.position.set(6, 12, 8);
+scene.add(sun);
+const grid = new THREE.GridHelper(18, 18, 0x4a7fc4, 0x2a5596);
+grid.material.transparent = true;
+grid.material.opacity = 0.35;
+scene.add(grid);
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.1, ...o });
+const C_JERNIH = new THREE.Color(0x1fa8ff), C_KERUH = new THREE.Color(0x9a8236), C_RENDAH = new THREE.Color(0xff5a4a);
+const C_ORANYE = new THREE.Color(0xff9a62), C_TOSCA = new THREE.Color(0x35f0c0), C_KORAL = new THREE.Color(0xff6b5a);
+const HITAM = new THREE.Color(0x000000);
+const pumpMat = () => mat(0x15181c, { emissive: 0x000000 });
+const hoseMat = (c) => mat(c, { emissive: 0x000000, roughness: 0.35 });
+const waterMat = new THREE.MeshStandardMaterial({ color: C_JERNIH.clone(), transparent: true, opacity: 0.72, roughness: 0.15, depthWrite: false });
+
+// objek yang dianimasikan (diisi oleh model sementara atau model STL)
+const twin = { water: null, waterFull: 1, hoseB: [], hoseI: [], pumpB: [], pumpI: [], sensor: [], flowB: null, flowI: null };
+
+// ---------------- model sementara ----------------
+const proc = new THREE.Group();
+scene.add(proc);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function add(geo, m, x, y, z) { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); proc.add(o); return o; }
+function beam(a, b, t, m) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const o = new THREE.Mesh(new THREE.BoxGeometry(t, dir.length(), t), m);
+  o.position.copy(a).addScaledVector(dir, 0.5);
+  o.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().normalize());
+  proc.add(o);
+}
+
+// akuarium (kolam miniatur)
+const W = 4.2, H = 2.3, D = 2.5;
+const metal = mat(0x8e99a6, { metalness: 0.55, roughness: 0.35 });
+add(new THREE.BoxGeometry(W, H, D),
+  new THREE.MeshStandardMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.13, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }),
+  0, H / 2, 0);
+for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) beam(V(x, 0, z), V(x, H, z), 0.08, metal);
+for (const y of [0, H]) for (const z of [-D / 2, D / 2]) beam(V(-W / 2, y, z), V(W / 2, y, z), 0.08, metal);
+for (const y of [0, H]) for (const x of [-W / 2, W / 2]) beam(V(x, y, -D / 2), V(x, y, D / 2), 0.08, metal);
+add(new THREE.BoxGeometry(W - 0.1, 0.06, D - 0.1), mat(0x6b5a2e), 0, 0.03, 0);
+const waterGeo = new THREE.BoxGeometry(W - 0.14, 1, D - 0.14);
+waterGeo.translate(0, 0.5, 0);                       // titik asal di dasar air agar mudah diskalakan
+twin.water = add(waterGeo, waterMat, 0, 0.06, 0);
+twin.waterFull = H * 0.86;                           // tinggi air saat level 100 %
+
+// ember pembuangan
+const BX = -4.3, BZ = -1.6;
+add(new THREE.CylinderGeometry(1.05, 0.85, 1.8, 40, 1, true), mat(0x9aa3ad, { metalness: 0.4, side: THREE.DoubleSide }), BX, 0.9, BZ);
+add(new THREE.CylinderGeometry(0.85, 0.85, 0.04, 40), mat(0x7d858f), BX, 0.02, BZ);
+add(new THREE.CylinderGeometry(0.97, 0.87, 0.95, 40), mat(0x8a6d2f, { transparent: true, opacity: 0.92 }), BX, 0.5, BZ);
+
+// tandon air bersih
+const TX = 3.6, TZ = 2.9;
+add(new THREE.CylinderGeometry(1.2, 1.2, 0.03, 48), mat(0x5aa9e6, { transparent: true, opacity: 0.6 }), TX, 0.015, TZ);
+add(new THREE.CylinderGeometry(0.95, 0.95, 2.0, 40, 1, true),
+  new THREE.MeshStandardMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }), TX, 1.0, TZ);
+add(new THREE.CylinderGeometry(0.9, 0.9, 1.6, 40), mat(0x1677d6, { transparent: true, opacity: 0.85 }), TX, 0.8, TZ);
+
+// pompa buang (di kolam) & pompa isi (di tandon)
+const PB = V(-1.4, 0.24, 0.3), PI = V(TX, 0.24, TZ);
+twin.pumpB.push(add(new THREE.CylinderGeometry(0.24, 0.24, 0.4, 24), pumpMat(), PB.x, PB.y, PB.z));
+twin.pumpI.push(add(new THREE.CylinderGeometry(0.24, 0.24, 0.4, 24), pumpMat(), PI.x, PI.y, PI.z));
+
+// selang buang (kuning) & selang isi (biru muda)
+const curveB = new THREE.CatmullRomCurve3([V(PB.x, 0.45, PB.z), V(PB.x - 0.1, 2.4, PB.z - 0.1), V(-2.3, 3.0, -0.8), V(BX + 0.4, 2.6, BZ + 0.1), V(BX + 0.3, 1.2, BZ)]);
+const curveI = new THREE.CatmullRomCurve3([V(PI.x, 0.45, PI.z), V(PI.x, 2.4, PI.z - 0.1), V(2.6, 3.0, 1.6), V(1.5, 2.7, 0.7), V(1.3, 1.6, 0.5)]);
+twin.hoseB.push(add(new THREE.TubeGeometry(curveB, 80, 0.07, 10), hoseMat(0xe2c15a), 0, 0, 0));
+twin.hoseI.push(add(new THREE.TubeGeometry(curveI, 80, 0.07, 10), hoseMat(0x86e4ff), 0, 0, 0));
+function aliran(curve, color) {
+  const g = new THREE.Group();
+  const m = new THREE.MeshBasicMaterial({ color });
+  for (let i = 0; i < 10; i++) g.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), m));
+  g.userData.curve = curve;
+  g.visible = false;
+  proc.add(g);
+  return g;
+}
+twin.flowB = aliran(curveB, 0xffb36b);
+twin.flowI = aliran(curveI, 0x8ffff0);
+
+// sensor kekeruhan (ujung probe berubah warna sesuai status)
+const SX = 0.4, SZ = -D / 2 + 0.3;
+add(new THREE.BoxGeometry(0.6, 0.14, 0.55), metal, SX, H + 0.07, SZ);
+add(new THREE.CylinderGeometry(0.07, 0.07, 1.6, 16), mat(0x111418), SX, H - 0.75, SZ);
+twin.sensor.push(add(new THREE.SphereGeometry(0.11, 16, 12), mat(0x35f0c0, { emissive: 0x0f5a48 }), SX, H - 1.58, SZ));
+
+// kotak panel (ESP32, relay)
+const KX = 5.0, KZ = -0.4;
+add(new THREE.BoxGeometry(1.8, 0.7, 1.3), mat(0xb9c0c8), KX, 0.35, KZ);
+{
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 0.06), mat(0xa9b1ba));
+  lid.geometry.translate(0, 0.65, 0);
+  lid.position.set(KX, 0.7, KZ - 0.65);
+  lid.rotation.x = -0.25;
+  proc.add(lid);
+}
+add(new THREE.BoxGeometry(0.5, 0.06, 0.3), mat(0x1c2b3a), KX - 0.3, 0.73, KZ + 0.1);
+add(new THREE.BoxGeometry(0.35, 0.12, 0.25), mat(0x2e6fd8), KX + 0.35, 0.76, KZ + 0.25);
+add(new THREE.BoxGeometry(0.35, 0.12, 0.25), mat(0x2e6fd8), KX + 0.35, 0.76, KZ - 0.15);
+twin.sensor.push(add(new THREE.SphereGeometry(0.07, 12, 10), mat(0x35f0c0, { emissive: 0x0f5a48 }), KX - 0.6, 0.55, KZ + 0.66));
+const kabel = (pts, c) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.025, 6), mat(c), 0, 0, 0);
+kabel([V(KX - 0.5, 0.72, KZ - 0.2), V(3.0, 2.2, -1.0), V(SX + 0.3, H + 0.5, SZ), V(SX, H + 0.14, SZ)], 0x3fbf5a);
+kabel([V(KX - 0.4, 0.72, KZ + 0.3), V(4.6, 1.6, 1.5), V(PI.x + 0.6, 1.4, PI.z), V(PI.x + 0.1, 0.45, PI.z)], 0xd94a3a);
+kabel([V(KX - 0.6, 0.72, KZ), V(2.4, 2.6, -0.2), V(PB.x + 0.4, 2.5, PB.z), V(PB.x + 0.1, 0.45, PB.z)], 0xd94a3a);
+srcLbl.textContent = 'Model sementara (memuat model AutoCAD...)';
+
+// ---------------- model AutoCAD (hasil tools/dxf_ke_stl.py) ----------------
+// model3d/model.json berisi daftar bagian STL beserta peran animasinya:
+// water = air kolam (tinggi ikut level, warna ikut kekeruhan), hoseB/hoseI = selang yang menyala,
+// pumpB/pumpI = pompa, led = LED status, glass = kaca/tabung, static = bagian diam.
+const hex = (w) => new THREE.Color((w[0] << 16) | (w[1] << 8) | w[2]);
+function bahan(b) {
+  let m;
+  switch (b.peran) {
+    case 'water': waterMat.side = THREE.DoubleSide; return waterMat;
+    case 'glass': m = new THREE.MeshStandardMaterial({ color: hex(b.warna), transparent: true, opacity: b.opasitas, roughness: 0.08, depthWrite: false }); break;
+    case 'hoseB': m = hoseMat(0xe2c15a); break;
+    case 'hoseI': m = hoseMat(0x86e4ff); break;
+    case 'pumpB': case 'pumpI': m = pumpMat(); break;
+    case 'led': m = mat(0x35f0c0, { emissive: 0x0f5a48 }); break;
+    default: m = mat(hex(b.warna), b.opasitas < 1 ? { transparent: true, opacity: b.opasitas, depthWrite: false } : {});
+  }
+  m.side = THREE.DoubleSide;                            // arah muka 3DFACE AutoCAD tidak seragam
+  return m;
+}
+const keY = (p) => new THREE.Vector3(p[0], p[2], -p[1]);   // AutoCAD Z-atas -> Three.js Y-atas
+// kamera menyesuaikan lebar panel selama pengguna belum memutar/zoom model
+let modelFit = null, disentuh = false;
+controls.addEventListener('start', () => { disentuh = true; });
+function pasKamera() {
+  if (!modelFit) return;
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const dist = Math.min(controls.maxDistance, Math.max(modelFit.halfW / (t * Math.max(0.4, camera.aspect)), modelFit.halfH / t, 7));
+  controls.target.copy(modelFit.target);
+  camera.position.copy(modelFit.target).addScaledVector(new THREE.Vector3(0.1, 0.42, 1).normalize(), dist);
+  controls.update();
+}
+window.twin3dFit = () => { disentuh = false; pasKamera(); };
+async function muatModelAutoCAD() {
+  let base = null, info = null;
+  for (const b of ['../model3d/', 'model3d/']) {
+    try {
+      const r = await fetch(b + 'model.json', { cache: 'no-store' });
+      if (r.ok && (r.headers.get('content-type') || '').indexOf('html') < 0) { info = await r.json(); base = b; break; }
+    } catch (e) { /* coba lokasi berikutnya */ }
+  }
+  if (!info || !Array.isArray(info.bagian)) { srcLbl.textContent = 'Model sementara (folder model3d belum berisi model AutoCAD)'; return; }
+  const loader = new STLLoader();
+  const hasil = await Promise.all(info.bagian.map(async (b) => {
+    try {
+      const r = await fetch(base + b.file, { cache: 'no-store' });
+      if (!r.ok) return null;
+      const g = loader.parse(await r.arrayBuffer());
+      g.rotateX(-Math.PI / 2);
+      g.computeBoundingBox();
+      return { b, g };
+    } catch (e) { console.warn('STL gagal dimuat:', b.file, e); return null; }
+  }));
+  const ok = hasil.filter(Boolean);
+  if (!ok.length) { srcLbl.textContent = 'Model sementara (STL AutoCAD gagal dimuat)'; return; }
+  const bb = new THREE.Box3();
+  for (const { g } of ok) bb.union(g.boundingBox);
+  const size = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3());
+  const s = 11 / Math.max(size.x, size.z, 1e-6);
+  const grp = new THREE.Group();
+  grp.scale.setScalar(s);
+  grp.position.set(-ctr.x * s, -bb.min.y * s, -ctr.z * s);
+  const t2 = { water: null, waterFull: 1, hoseB: [], hoseI: [], pumpB: [], pumpI: [], sensor: [], flowB: null, flowI: null };
+  let segitiga = 0;
+  for (const { b, g } of ok) {
+    const o = new THREE.Mesh(g, bahan(b));
+    o.name = b.label || b.file;
+    if (b.peran === 'water') {                           // skala tinggi dihitung dari dasar air
+      const y0 = g.boundingBox.min.y;
+      g.translate(0, -y0, 0);
+      o.position.y = y0;
+      o.renderOrder = 1;
+      t2.water = o;
+    }
+    if (b.peran === 'glass') o.renderOrder = 2;
+    if (b.peran === 'hoseB') t2.hoseB.push(o);
+    if (b.peran === 'hoseI') t2.hoseI.push(o);
+    if (b.peran === 'pumpB') t2.pumpB.push(o);
+    if (b.peran === 'pumpI') t2.pumpI.push(o);
+    if (b.peran === 'led') t2.sensor.push(o);
+    segitiga += g.attributes.position.count / 3;
+    grp.add(o);
+  }
+  // penanda status: ujung probe sensor dan LED panel
+  for (const p of Object.values(info.penanda || {})) {
+    const o = new THREE.Mesh(new THREE.SphereGeometry(p.jari || 8, 16, 12), mat(0x35f0c0, { emissive: 0x0f5a48 }));
+    o.position.copy(keY(p.pos));
+    t2.sensor.push(o);
+    grp.add(o);
+  }
+  // butiran aliran mengikuti garis tengah selang (arah pompa -> ujung keluar)
+  const aliranSTL = (j, color) => {
+    if (!j || !j.titik || j.titik.length < 2) return null;
+    const g = new THREE.Group();
+    const m = new THREE.MeshBasicMaterial({ color });
+    const geo = new THREE.SphereGeometry((j.jari || 4) * 1.45, 10, 8);
+    for (let i = 0; i < 12; i++) g.add(new THREE.Mesh(geo, m));
+    g.userData.curve = new THREE.CatmullRomCurve3(j.titik.map(keY));
+    g.visible = false;
+    grp.add(g);
+    return g;
+  };
+  const jalur = info.jalur || {};
+  t2.flowB = aliranSTL(jalur.buang, 0xffb36b);
+  t2.flowI = aliranSTL(jalur.isi, 0x8ffff0);
+  if (!t2.water) t2.water = twin.water;                  // jaga-jaga bila air_kolam tidak ada
+  proc.visible = false;
+  scene.add(grp);
+  Object.assign(twin, t2);
+  modelFit = { halfW: 11 / 2 + 0.5, halfH: size.y * s / 2 + 1, target: new THREE.Vector3(0, size.y * s * 0.4, 0) };
+  pasKamera();
+  srcLbl.textContent = `Model AutoCAD (${ok.length} bagian · ${Math.round(segitiga).toLocaleString('id-ID')} segitiga)`;
+  window.__twinModel = { sumber: info.sumber, bagian: ok.length, segitiga: Math.round(segitiga) };
+}
+
+// ---------------- animasi ----------------
+let lvl = 100;
+const clock = new THREE.Clock();
+function nyala(list, on, warna, k) {
+  for (const o of list) {
+    if (on) o.material.emissive.copy(warna).multiplyScalar(k);
+    else o.material.emissive.copy(HITAM);
+  }
+}
+function frame() {
+  requestAnimationFrame(frame);
+  if (!box.offsetWidth || document.hidden) return;              // tidak terlihat: hemat daya
+  const st = window.__twin || { level: 100, turb: 0, pumpBuang: false, pumpIsi: false, status: 'NORMAL', levelLow: false };
+  const t = clock.getElapsedTime();
+  lvl += (st.level - lvl) * 0.08;
+  if (twin.water) {
+    twin.water.scale.y = Math.max(0.002, lvl / 100 * twin.waterFull);
+    const c = C_JERNIH.clone().lerp(C_KERUH, Math.min(1, Math.max(0, st.turb / 100)));
+    if (st.levelLow) c.lerp(C_RENDAH, 0.35 + 0.25 * Math.sin(t * 4));
+    twin.water.material.color.copy(c);
+  }
+  const k = 0.55 + 0.45 * Math.sin(t * 6);
+  nyala(twin.hoseB, st.pumpBuang, C_ORANYE, k);
+  nyala(twin.pumpB, st.pumpBuang, C_ORANYE, k);
+  nyala(twin.hoseI, st.pumpIsi, C_TOSCA, k);
+  nyala(twin.pumpI, st.pumpIsi, C_TOSCA, k);
+  const sc = st.status === 'MELEWATI AMBANG' ? C_KORAL : C_TOSCA;
+  for (const o of twin.sensor) { o.material.color.copy(sc); o.material.emissive.copy(sc).multiplyScalar(0.35); }
+  for (const [f, on] of [[twin.flowB, st.pumpBuang], [twin.flowI, st.pumpIsi]]) {
+    if (!f) continue;
+    f.visible = on;
+    if (f.visible) f.children.forEach((p, i) => p.position.copy(f.userData.curve.getPointAt((t * 0.45 + i / f.children.length) % 1)));
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+function resize() {
+  const w = box.clientWidth, h = box.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  if (!disentuh) pasKamera();
+}
+new ResizeObserver(resize).observe(box);
+window.twin3dResize = resize;
+resize();
+frame();
+muatModelAutoCAD();
+</script>
+</body>
+</html>

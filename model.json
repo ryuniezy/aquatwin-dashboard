@@ -1,0 +1,857 @@
+{
+ "sumber": "ASDA_AQUATWIN.dxf",
+ "satuan": "mm",
+ "sumbu_atas": "Z",
+ "bagian": [
+  {
+   "file": "air_kolam.stl",
+   "label": "Air kolam",
+   "peran": "water",
+   "warna": [
+    111,
+    127,
+    64
+   ],
+   "opasitas": 0.75,
+   "segitiga": 24
+  },
+  {
+   "file": "air_ember.stl",
+   "label": "Air buangan di ember",
+   "peran": "static",
+   "warna": [
+    127,
+    111,
+    64
+   ],
+   "opasitas": 1.0,
+   "segitiga": 48
+  },
+  {
+   "file": "air_tandon.stl",
+   "label": "Air bersih di tandon",
+   "peran": "static",
+   "warna": [
+    0,
+    191,
+    255
+   ],
+   "opasitas": 0.85,
+   "segitiga": 74
+  },
+  {
+   "file": "control_box_1.stl",
+   "label": "CONTROL_BOX warna 1",
+   "peran": "static",
+   "warna": [
+    255,
+    0,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 468
+  },
+  {
+   "file": "control_box_150.stl",
+   "label": "CONTROL_BOX warna 150",
+   "peran": "static",
+   "warna": [
+    0,
+    128,
+    255
+   ],
+   "opasitas": 1.0,
+   "segitiga": 20
+  },
+  {
+   "file": "control_box_151.stl",
+   "label": "CONTROL_BOX warna 151",
+   "peran": "static",
+   "warna": [
+    128,
+    191,
+    255
+   ],
+   "opasitas": 1.0,
+   "segitiga": 4
+  },
+  {
+   "file": "control_box_152.stl",
+   "label": "CONTROL_BOX warna 152",
+   "peran": "static",
+   "warna": [
+    0,
+    82,
+    165
+   ],
+   "opasitas": 1.0,
+   "segitiga": 12
+  },
+  {
+   "file": "control_box_2.stl",
+   "label": "CONTROL_BOX warna 2",
+   "peran": "static",
+   "warna": [
+    255,
+    255,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 312
+  },
+  {
+   "file": "control_box_251.stl",
+   "label": "CONTROL_BOX warna 251",
+   "peran": "static",
+   "warna": [
+    91,
+    91,
+    91
+   ],
+   "opasitas": 1.0,
+   "segitiga": 192
+  },
+  {
+   "file": "control_box_252.stl",
+   "label": "CONTROL_BOX warna 252",
+   "peran": "static",
+   "warna": [
+    132,
+    132,
+    132
+   ],
+   "opasitas": 1.0,
+   "segitiga": 96
+  },
+  {
+   "file": "control_box_253.stl",
+   "label": "CONTROL_BOX warna 253",
+   "peran": "static",
+   "warna": [
+    173,
+    173,
+    173
+   ],
+   "opasitas": 1.0,
+   "segitiga": 12
+  },
+  {
+   "file": "control_box_255.stl",
+   "label": "CONTROL_BOX warna 255",
+   "peran": "static",
+   "warna": [
+    255,
+    255,
+    255
+   ],
+   "opasitas": 1.0,
+   "segitiga": 12
+  },
+  {
+   "file": "control_box_3.stl",
+   "label": "CONTROL_BOX warna 3",
+   "peran": "static",
+   "warna": [
+    0,
+    255,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 312
+  },
+  {
+   "file": "control_box_30.stl",
+   "label": "CONTROL_BOX warna 30",
+   "peran": "static",
+   "warna": [
+    255,
+    128,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 4
+  },
+  {
+   "file": "control_box_40.stl",
+   "label": "CONTROL_BOX warna 40",
+   "peran": "static",
+   "warna": [
+    255,
+    191,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 12
+  },
+  {
+   "file": "control_box_9.stl",
+   "label": "CONTROL_BOX warna 9",
+   "peran": "static",
+   "warna": [
+    192,
+    192,
+    192
+   ],
+   "opasitas": 1.0,
+   "segitiga": 32
+  },
+  {
+   "file": "control_box_94.stl",
+   "label": "CONTROL_BOX warna 94",
+   "peran": "static",
+   "warna": [
+    0,
+    127,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 36
+  },
+  {
+   "file": "ember_buang.stl",
+   "label": "Ember buangan",
+   "peran": "static",
+   "warna": [
+    173,
+    173,
+    173
+   ],
+   "opasitas": 1.0,
+   "segitiga": 336
+  },
+  {
+   "file": "kabel_pompa.stl",
+   "label": "Kabel pompa",
+   "peran": "static",
+   "warna": [
+    165,
+    0,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 2256
+  },
+  {
+   "file": "kabel_sensor.stl",
+   "label": "Kabel sensor",
+   "peran": "static",
+   "warna": [
+    0,
+    165,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 1184
+  },
+  {
+   "file": "kepala_sensor.stl",
+   "label": "Kepala sensor kekeruhan",
+   "peran": "static",
+   "warna": [
+    192,
+    192,
+    192
+   ],
+   "opasitas": 1.0,
+   "segitiga": 128
+  },
+  {
+   "file": "kotak_panel.stl",
+   "label": "Kotak panel kontrol",
+   "peran": "static",
+   "warna": [
+    51,
+    51,
+    51
+   ],
+   "opasitas": 1.0,
+   "segitiga": 1584
+  },
+  {
+   "file": "led_status.stl",
+   "label": "LED status",
+   "peran": "led",
+   "warna": [
+    0,
+    0,
+    255
+   ],
+   "opasitas": 1.0,
+   "segitiga": 12
+  },
+  {
+   "file": "lumpur_kolam.stl",
+   "label": "Dasar kolam",
+   "peran": "static",
+   "warna": [
+    127,
+    111,
+    64
+   ],
+   "opasitas": 1.0,
+   "segitiga": 12
+  },
+  {
+   "file": "pompa_buang.stl",
+   "label": "Pompa buang",
+   "peran": "pumpB",
+   "warna": [
+    51,
+    51,
+    51
+   ],
+   "opasitas": 1.0,
+   "segitiga": 144
+  },
+  {
+   "file": "pompa_isi.stl",
+   "label": "Pompa isi",
+   "peran": "pumpI",
+   "warna": [
+    51,
+    51,
+    51
+   ],
+   "opasitas": 1.0,
+   "segitiga": 144
+  },
+  {
+   "file": "probe_sensor.stl",
+   "label": "Probe sensor kekeruhan",
+   "peran": "static",
+   "warna": [
+    51,
+    51,
+    51
+   ],
+   "opasitas": 1.0,
+   "segitiga": 272
+  },
+  {
+   "file": "rangka_kolam.stl",
+   "label": "Rangka akuarium",
+   "peran": "static",
+   "warna": [
+    128,
+    128,
+    128
+   ],
+   "opasitas": 1.0,
+   "segitiga": 144
+  },
+  {
+   "file": "selang_buang.stl",
+   "label": "Selang buang",
+   "peran": "hoseB",
+   "warna": [
+    165,
+    144,
+    82
+   ],
+   "opasitas": 1.0,
+   "segitiga": 1560
+  },
+  {
+   "file": "selang_isi.stl",
+   "label": "Selang isi",
+   "peran": "hoseI",
+   "warna": [
+    128,
+    255,
+    255
+   ],
+   "opasitas": 1.0,
+   "segitiga": 1560
+  },
+  {
+   "file": "sensor_1.stl",
+   "label": "SENSOR warna 1",
+   "peran": "static",
+   "warna": [
+    255,
+    0,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 228
+  },
+  {
+   "file": "sensor_150.stl",
+   "label": "SENSOR warna 150",
+   "peran": "static",
+   "warna": [
+    0,
+    128,
+    255
+   ],
+   "opasitas": 1.0,
+   "segitiga": 32
+  },
+  {
+   "file": "sensor_151.stl",
+   "label": "SENSOR warna 151",
+   "peran": "static",
+   "warna": [
+    128,
+    191,
+    255
+   ],
+   "opasitas": 1.0,
+   "segitiga": 16
+  },
+  {
+   "file": "sensor_255.stl",
+   "label": "SENSOR warna 255",
+   "peran": "static",
+   "warna": [
+    255,
+    255,
+    255
+   ],
+   "opasitas": 1.0,
+   "segitiga": 12
+  },
+  {
+   "file": "sensor_30.stl",
+   "label": "SENSOR warna 30",
+   "peran": "static",
+   "warna": [
+    255,
+    128,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 288
+  },
+  {
+   "file": "sensor_94.stl",
+   "label": "SENSOR warna 94",
+   "peran": "static",
+   "warna": [
+    0,
+    127,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 12
+  },
+  {
+   "file": "tangki_30.stl",
+   "label": "TANGKI warna 30",
+   "peran": "static",
+   "warna": [
+    255,
+    128,
+    0
+   ],
+   "opasitas": 1.0,
+   "segitiga": 4
+  },
+  {
+   "file": "tutup_panel.stl",
+   "label": "Tutup panel kontrol",
+   "peran": "static",
+   "warna": [
+    214,
+    214,
+    214
+   ],
+   "opasitas": 1.0,
+   "segitiga": 60
+  },
+  {
+   "file": "kaca_kolam.stl",
+   "label": "Kaca akuarium",
+   "peran": "glass",
+   "warna": [
+    128,
+    191,
+    255
+   ],
+   "opasitas": 0.18,
+   "segitiga": 36
+  },
+  {
+   "file": "tabung_tandon.stl",
+   "label": "Tabung tandon",
+   "peran": "glass",
+   "warna": [
+    128,
+    191,
+    255
+   ],
+   "opasitas": 0.28,
+   "segitiga": 228
+  }
+ ],
+ "jalur": {
+  "buang": {
+   "titik": [
+    [
+     70.0,
+     70.0,
+     48.0
+    ],
+    [
+     70.1,
+     70.0,
+     60.5
+    ],
+    [
+     70.5,
+     70.0,
+     98.9
+    ],
+    [
+     70.9,
+     69.9,
+     144.7
+    ],
+    [
+     70.6,
+     70.0,
+     185.4
+    ],
+    [
+     69.2,
+     70.1,
+     210.3
+    ],
+    [
+     67.1,
+     70.3,
+     223.5
+    ],
+    [
+     63.6,
+     70.2,
+     229.9
+    ],
+    [
+     60.9,
+     70.9,
+     235.3
+    ],
+    [
+     54.9,
+     71.0,
+     241.1
+    ],
+    [
+     49.7,
+     71.2,
+     246.4
+    ],
+    [
+     42.9,
+     71.4,
+     250.6
+    ],
+    [
+     35.2,
+     71.6,
+     254.2
+    ],
+    [
+     25.4,
+     72.7,
+     256.4
+    ],
+    [
+     13.9,
+     73.6,
+     257.5
+    ],
+    [
+     0.4,
+     74.4,
+     257.1
+    ],
+    [
+     -13.1,
+     75.5,
+     256.5
+    ],
+    [
+     -27.1,
+     76.4,
+     255.4
+    ],
+    [
+     -42.3,
+     77.3,
+     253.7
+    ],
+    [
+     -57.9,
+     78.1,
+     251.3
+    ],
+    [
+     -73.0,
+     78.7,
+     248.0
+    ],
+    [
+     -86.8,
+     79.2,
+     243.8
+    ],
+    [
+     -100.2,
+     79.6,
+     238.6
+    ],
+    [
+     -112.8,
+     79.8,
+     232.6
+    ],
+    [
+     -123.6,
+     79.9,
+     225.7
+    ],
+    [
+     -131.5,
+     79.6,
+     217.5
+    ],
+    [
+     -137.1,
+     80.1,
+     209.5
+    ],
+    [
+     -140.8,
+     80.0,
+     200.1
+    ],
+    [
+     -143.7,
+     80.0,
+     190.1
+    ],
+    [
+     -146.2,
+     80.0,
+     179.5
+    ],
+    [
+     -148.0,
+     80.0,
+     166.7
+    ],
+    [
+     -149.0,
+     80.0,
+     153.9
+    ],
+    [
+     -149.4,
+     79.6,
+     143.2
+    ],
+    [
+     -150.0,
+     80.0,
+     140.0
+    ]
+   ],
+   "jari": 4.0
+  },
+  "isi": {
+   "titik": [
+    [
+     530.0,
+     80.0,
+     46.0
+    ],
+    [
+     530.1,
+     79.9,
+     58.7
+    ],
+    [
+     530.5,
+     79.6,
+     97.6
+    ],
+    [
+     530.9,
+     79.3,
+     144.0
+    ],
+    [
+     530.6,
+     79.5,
+     185.2
+    ],
+    [
+     529.2,
+     80.8,
+     210.4
+    ],
+    [
+     527.0,
+     83.0,
+     223.7
+    ],
+    [
+     524.1,
+     85.7,
+     230.1
+    ],
+    [
+     520.7,
+     88.5,
+     235.3
+    ],
+    [
+     514.8,
+     91.1,
+     241.1
+    ],
+    [
+     509.6,
+     93.9,
+     246.5
+    ],
+    [
+     502.3,
+     96.1,
+     250.5
+    ],
+    [
+     495.7,
+     98.9,
+     253.7
+    ],
+    [
+     488.4,
+     100.9,
+     256.0
+    ],
+    [
+     480.9,
+     102.6,
+     257.4
+    ],
+    [
+     473.3,
+     104.3,
+     258.3
+    ],
+    [
+     464.4,
+     105.3,
+     257.4
+    ],
+    [
+     455.7,
+     107.0,
+     256.9
+    ],
+    [
+     445.5,
+     108.4,
+     254.7
+    ],
+    [
+     434.5,
+     109.5,
+     251.4
+    ],
+    [
+     424.2,
+     110.3,
+     247.4
+    ],
+    [
+     415.9,
+     111.3,
+     244.0
+    ],
+    [
+     408.2,
+     111.7,
+     239.3
+    ],
+    [
+     401.2,
+     111.9,
+     234.2
+    ],
+    [
+     394.9,
+     112.0,
+     228.8
+    ],
+    [
+     389.4,
+     112.0,
+     223.2
+    ],
+    [
+     384.7,
+     112.1,
+     217.2
+    ],
+    [
+     380.7,
+     112.0,
+     211.1
+    ],
+    [
+     377.4,
+     112.0,
+     205.0
+    ],
+    [
+     375.0,
+     112.0,
+     199.1
+    ],
+    [
+     373.8,
+     111.7,
+     192.4
+    ],
+    [
+     372.4,
+     112.3,
+     186.9
+    ],
+    [
+     372.5,
+     111.9,
+     181.5
+    ],
+    [
+     372.0,
+     112.0,
+     180.0
+    ]
+   ],
+   "jari": 4.01
+  }
+ },
+ "penanda": {
+  "sensor": {
+   "pos": [
+    150.0,
+    199.8,
+    25.0
+   ],
+   "jari": 9
+  },
+  "led": {
+   "pos": [
+    845.0,
+    141.0,
+    27.1
+   ],
+   "jari": 4
+  }
+ }
+}
