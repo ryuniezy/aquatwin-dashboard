@@ -4,10 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AquaTwin</title>
-<script>location.replace('src/dashboard.html' + location.hash);</script>
-<meta http-equiv="refresh" content="0; url=src/dashboard.html">
+<script>
+// Buka dashboard: src/dashboard.html (struktur folder) atau dashboard.html (semua file di satu folder).
+(async () => {
+  let tujuan = 'dashboard.html';
+  try {
+    const r = await fetch('src/dashboard.html', { method: 'HEAD', cache: 'no-store' });
+    if (r.ok) tujuan = 'src/dashboard.html';
+  } catch (e) { /* pakai dashboard.html */ }
+  location.replace(tujuan + location.hash);
+})();
+</script>
 </head>
 <body style="font-family:system-ui,sans-serif;background:#0b2a5a;color:#fff;padding:2rem">
-<p>Membuka dashboard AquaTwin… Bila tidak terbuka otomatis, klik <a style="color:#7fd3ff" href="src/dashboard.html">dashboard AquaTwin</a>.</p>
+<p>Membuka dashboard AquaTwin… Bila tidak terbuka otomatis, klik <a style="color:#7fd3ff" href="src/dashboard.html">dashboard AquaTwin</a> atau <a style="color:#7fd3ff" href="dashboard.html">dashboard (versi satu folder)</a>.</p>
 </body>
 </html>

@@ -1053,7 +1053,7 @@ function pasKamera() {
 window.twin3dFit = () => { disentuh = false; pasKamera(); };
 async function muatModelAutoCAD() {
   let base = null, info = null;
-  for (const b of ['../model3d/', 'model3d/']) {
+  for (const b of ['../model3d/', 'model3d/', './']) {     // './' = repo tanpa subfolder
     try {
       const r = await fetch(b + 'model.json', { cache: 'no-store' });
       if (r.ok && (r.headers.get('content-type') || '').indexOf('html') < 0) { info = await r.json(); base = b; break; }
